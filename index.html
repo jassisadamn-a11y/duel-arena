@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Duel Arena — Rock, Paper, Scissors</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    :root {
+      --gray-bg: #2b2e33;
+      --gray-card: #363a40;
+      --gray-border: #474c54;
+      --off-white: #f7f5f0;
+      --off-white-card: #ffffff;
+      --off-white-border: #e5e0d5;
+      --ink-dark: #1c1e21;
+      --ink-muted: #6b7280;
+      --gold: #eab308;
+      --gold-dark: #b45309;
+      --gold-bg: #fef9c3;
+      --accent: #18181b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--gray-bg);
+      color: #f3f4f6;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      padding: 1rem;
+    }
+
+    body.arena-mode {
+      background-color: var(--off-white);
+      color: var(--ink-dark);
+    }
+
+    /* ================= LANDING SCREEN (GRAY) ================= */
+    .landing-wrapper {
+      width: 100%;
+      max-width: 440px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+    }
+
+    .arena-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #f9fafb;
+    }
+
+    .landing-card {
+      background: var(--gray-card);
+      border: 1px solid var(--gray-border);
+      border-radius: 20px;
+      padding: 2rem 1.75rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .name-input {
+      width: 100%;
+      padding: 0.95rem 1.1rem;
+      font-size: 1rem;
+      font-family: inherit;
+      font-weight: 500;
+      border-radius: 12px;
+      border: 1px solid var(--gray-border);
+      background: var(--off-white);
+      color: var(--ink-dark);
+      outline: none;
+      text-align: center;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .name-input:focus {
+      border-color: #9ca3af;
+      box-shadow: 0 0 0 3px rgba(247, 245, 240, 0.18);
+    }
+
+    .start-btn {
+      width: 100%;
+      padding: 0.95rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border: none;
+      border-radius: 12px;
+      background: #f3f4f6;
+      color: #18181b;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .start-btn:hover {
+      background: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .start-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* ================= ARENA SCREEN (OFF-WHITE) ================= */
+    .arena-wrapper {
+      display: none;
+      width: 100%;
+      max-width: 680px;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    body.arena-mode .landing-wrapper {
+      display: none;
+    }
+
+    body.arena-mode .arena-wrapper {
+      display: flex;
+    }
+
+    /* Top Header */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .header-brand {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-dark);
+    }
+
+    .invite-controls {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .pill-btn {
+      padding: 0.45rem 0.85rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      border-radius: 99px;
+      border: 1px solid var(--off-white-border);
+      background: var(--off-white-card);
+      color: var(--ink-dark);
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .pill-btn:hover {
+      background: #efece4;
+    }
+
+    .pill-btn.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .pill-btn.primary:hover {
+      opacity: 0.9;
+    }
+
+    /* Host Permission Request Banner */
+    .permission-box {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      background: var(--off-white-card);
+      border: 1.5px solid var(--ink-dark);
+      border-radius: 16px;
+      padding: 0.85rem 1.15rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    .permission-box.active {
+      display: flex;
+    }
+
+    .permission-text {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink-dark);
+    }
+
+    .permission-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .perm-btn {
+      padding: 0.42rem 0.9rem;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--off-white-border);
+      transition: transform 0.1s ease;
+    }
+
+    .perm-btn:active {
+      transform: scale(0.96);
+    }
+
+    .perm-btn.allow {
+      background: var(--ink-dark);
+      color: #ffffff;
+      border-color: var(--ink-dark);
+    }
+
+    .perm-btn.decline {
+      background: var(--off-white);
+      color: var(--ink-dark);
+    }
+
+    /* Scoreboard with Golden Coins */
+    .scoreboard {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 0.75rem;
+      background: var(--off-white-card);
+      border: 1px solid var(--off-white-border);
+      border-radius: 18px;
+      padding: 1rem 1.25rem;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.03);
+    }
+
+    .player-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .player-box.right {
+      text-align: right;
+      align-items: flex-end;
+    }
+
+    .player-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--ink-dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 180px;
+    }
+
+    .coin-counter {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--gold-bg);
+      border: 1px solid #fde047;
+      padding: 0.25rem 0.65rem;
+      border-radius: 99px;
+      width: fit-content;
+    }
+
+    .gold-coin {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fef08a, #eab308 65%, #ca8a04);
+      border: 1px solid #a16207;
+      display: inline-block;
+      box-shadow: 0 1px 3px rgba(161, 98, 7, 0.35);
+    }
+
+    .coin-value {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--gold-dark);
+    }
+
+    .vs-tag {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+      background: var(--off-white);
+      padding: 0.35rem 0.6rem;
+      border-radius: 8px;
+      border: 1px solid var(--off-white-border);
+    }
+
+    /* Center Battle Stage */
+    .battle-field {
+      background: var(--off-white-card);
+      border: 1px solid var(--off-white-border);
+      border-radius: 24px;
+      padding: 2rem 1.5rem;
+      min-height: 250px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+      text-align: center;
+    }
+
+    .countdown-word {
+      font-size: 2.6rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--ink-dark);
+      min-height: 3.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s ease;
+    }
+
+    .countdown-word.pop {
+      transform: scale(1.12);
+    }
+
+    .status-sub {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      margin-top: 0.35rem;
+    }
+
+    /* Simultaneous Reveal Cards */
+    .reveal-stage {
+      display: none;
+      width: 100%;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    .reveal-stage.active {
+      display: grid;
+    }
+
+    .reveal-card {
+      background: var(--off-white);
+      border: 1px solid var(--off-white-border);
+      border-radius: 18px;
+      padding: 1.1rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+      transition: all 0.15s ease;
+    }
+
+    .reveal-card.winner {
+      background: #fefce8;
+      border-color: #eab308;
+      box-shadow: 0 6px 18px rgba(234, 179, 8, 0.18);
+    }
+
+    .reveal-icon {
+      font-size: 2.5rem;
+      line-height: 1;
+    }
+
+    .reveal-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .reveal-owner {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .round-banner {
+      margin-top: 1.1rem;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    /* Bottom Weapon Selector (Rock, Paper, Scissors) */
+    .weapons-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.9rem;
+    }
+
+    .weapon-btn {
+      background: var(--off-white-card);
+      border: 2px solid var(--off-white-border);
+      border-radius: 20px;
+      padding: 1.35rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.6rem;
+      cursor: pointer;
+      transition: transform 0.08s ease, border-color 0.12s ease, background 0.12s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+    }
+
+    .weapon-btn:hover:not(:disabled) {
+      border-color: #a8a29e;
+      transform: translateY(-2px);
+    }
+
+    .weapon-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .weapon-btn.selected {
+      border-color: var(--ink-dark);
+      background: #f1efe9;
+      transform: translateY(-2px);
+    }
+
+    .weapon-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .weapon-emoji {
+      font-size: 2.4rem;
+      line-height: 1;
+    }
+
+    .weapon-name {
+      font-size: 0.88rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: var(--ink-dark);
+    }
+
+    @media (max-width: 500px) {
+      .countdown-word { font-size: 2rem; }
+      .weapon-btn { padding: 1.1rem 0.5rem; }
+      .weapon-emoji { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SCREEN 1: GRAY LANDING PAGE -->
+  <div class="landing-wrapper" id="landingScreen">
+    <div class="arena-title">ROCK, PAPER, SCISSORS</div>
+    <div class="landing-card">
+      <input
+        type="text"
+        id="playerNameInput"
+        class="name-input"
+        placeholder="Type your name here"
+        maxlength="18"
+        autocomplete="off"
+      />
+      <button class="start-btn" id="startBtn" onclick="enterArena()">START BATTLE</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: OFF-WHITE GAME ARENA -->
+  <div class="arena-wrapper" id="arenaScreen">
+    <!-- Top Bar -->
+    <div class="top-bar">
+      <div class="header-brand">ROCK, PAPER, SCISSORS</div>
+      <div class="invite-controls">
+        <button class="pill-btn" id="botModeBtn" onclick="startBotPractice()">QUICK BOT</button>
+        <button class="pill-btn primary" id="copyLinkBtn" onclick="copyInviteLink()">COPY INVITE LINK</button>
+      </div>
+    </div>
+
+    <!-- Host Approval Box (Only shown to Host when someone requests entry) -->
+    <div class="permission-box" id="permissionBox">
+      <div class="permission-text" id="permissionText">Player wants to join</div>
+      <div class="permission-actions">
+        <button class="perm-btn allow" onclick="approvePlayer(true)">ALLOW</button>
+        <button class="perm-btn decline" onclick="approvePlayer(false)">DECLINE</button>
+      </div>
+    </div>
+
+    <!-- Golden Coin Scoreboard -->
+    <div class="scoreboard">
+      <div class="player-box">
+        <div class="player-name" id="myNameLabel">You</div>
+        <div class="coin-counter">
+          <span class="gold-coin"></span>
+          <span class="coin-value" id="myCoins">0</span>
+        </div>
+      </div>
+
+      <div class="vs-tag">1V1</div>
+
+      <div class="player-box right">
+        <div class="player-name" id="oppNameLabel">Waiting...</div>
+        <div class="coin-counter">
+          <span class="gold-coin"></span>
+          <span class="coin-value" id="oppCoins">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center Battle Field -->
+    <div class="battle-field">
+      <div class="countdown-word" id="centerWord">READY</div>
+      <div class="status-sub" id="statusSub">Share the invite link to start 1v1</div>
+
+      <div class="reveal-stage" id="revealStage">
+        <div class="reveal-card" id="myRevealCard">
+          <div class="reveal-owner" id="myRevealOwner">YOU</div>
+          <div class="reveal-icon" id="myRevealIcon">✊</div>
+          <div class="reveal-label" id="myRevealText">ROCK</div>
+        </div>
+
+        <div class="vs-tag">VS</div>
+
+        <div class="reveal-card" id="oppRevealCard">
+          <div class="reveal-owner" id="oppRevealOwner">OPPONENT</div>
+          <div class="reveal-icon" id="oppRevealIcon">✌️</div>
+          <div class="reveal-label" id="oppRevealText">SCISSORS</div>
+        </div>
+      </div>
+
+      <div class="round-banner" id="roundBanner"></div>
+    </div>
+
+    <!-- Bottom 3 Separate Options -->
+    <div class="weapons-grid">
+      <button class="weapon-btn" id="btn-rock" onclick="selectMove('rock')" disabled>
+        <span class="weapon-emoji">✊</span>
+        <span class="weapon-name">ROCK</span>
+      </button>
+      <button class="weapon-btn" id="btn-paper" onclick="selectMove('paper')" disabled>
+        <span class="weapon-emoji">✋</span>
+        <span class="weapon-name">PAPER</span>
+      </button>
+      <button class="weapon-btn" id="btn-scissors" onclick="selectMove('scissors')" disabled>
+        <span class="weapon-emoji">✌️</span>
+        <span class="weapon-name">SCISSORS</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const MOVES = {
+      rock: { label: 'ROCK', icon: '✊' },
+      paper: { label: 'PAPER', icon: '✋' },
+      scissors: { label: 'SCISSORS', icon: '✌️' }
+    };
+
+    let myName = '';
+    let oppName = '';
+    let myCoins = 0;
+    let oppCoins = 0;
+
+    let peer = null;
+    let conn = null;
+    let pendingConn = null;
+    let pendingName = '';
+    let isHost = false;
+    let roomId = '';
+    let isBotMode = false;
+
+    let roundActive = false;
+    let myMove = null;
+    let oppMove = null;
+    let countdownTimers = [];
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const targetRoom = urlParams.get('room');
+
+    document.getElementById('playerNameInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') enterArena();
+    });
+
+    function enterArena() {
+      const rawName = document.getElementById('playerNameInput').value.trim();
+      if (!rawName) {
+        document.getElementById('playerNameInput').focus();
+        return;
+      }
+
+      myName = rawName;
+      document.getElementById('myNameLabel').textContent = myName;
+      document.getElementById('myRevealOwner').textContent = myName.toUpperCase();
+      document.body.classList.add('arena-mode');
+
+      initMultiplayer();
+    }
+
+    function initMultiplayer() {
+      if (typeof Peer === 'undefined') {
+        startBotPractice();
+        return;
+      }
+
+      if (!targetRoom) {
+        // Host creates a permission-protected 1v1 room
+        isHost = true;
+        roomId = 'rps-' + Math.random().toString(36).substring(2, 8);
+        const newUrl = `${window.location.origin}${window.location.pathname}?room=${roomId}`;
+        window.history.replaceState({}, '', newUrl);
+
+        peer = new Peer(roomId);
+        peer.on('open', () => {
+          setCenter('WAITING', 'Only you can approve who enters');
+        });
+
+        peer.on('connection', (incomingConn) => {
+          // Reject extra players if already in a match or waiting on an approval request
+          if ((conn && conn.open) || pendingConn) {
+            incomingConn.on('open', () => {
+              incomingConn.send({ type: 'BUSY' });
+              setTimeout(() => incomingConn.close(), 200);
+            });
+            return;
+          }
+
+          incomingConn.on('data', (data) => {
+            if (data.type === 'JOIN_REQUEST') {
+              pendingConn = incomingConn;
+              pendingName = data.name || 'Player';
+              document.getElementById('permissionText').textContent = `"${pendingName}" wants to play with you`;
+              document.getElementById('permissionBox').classList.add('active');
+            }
+          });
+        });
+      } else {
+        // Guest requests host permission before entering
+        isHost = false;
+        roomId = targetRoom;
+        peer = new Peer();
+
+        peer.on('open', () => {
+          setCenter('REQUESTING', 'Waiting for host permission...');
+          const reqConn = peer.connect(roomId, { reliable: true });
+          reqConn.on('open', () => {
+            reqConn.send({ type: 'JOIN_REQUEST', name: myName });
+          });
+          reqConn.on('data', (data) => {
+            if (data.type === 'BUSY') {
+              setCenter('LOCKED', 'Host is currently in another match');
+              disableWeapons(true);
+            } else if (data.type === 'DECLINED') {
+              setCenter('NOT ALLOWED', 'Host declined your entry request');
+              disableWeapons(true);
+            } else if (data.type === 'APPROVED') {
+              conn = reqConn;
+              oppName = data.hostName;
+              document.getElementById('oppNameLabel').textContent = oppName;
+              document.getElementById('oppRevealOwner').textContent = oppName.toUpperCase();
+              bindActiveConnection(conn);
+            }
+          });
+        });
+      }
+    }
+
+    function approvePlayer(allowed) {
+      if (!pendingConn) return;
+      document.getElementById('permissionBox').classList.remove('active');
+
+      if (!allowed) {
+        pendingConn.send({ type: 'DECLINED' });
+        setTimeout(() => pendingConn.close(), 200);
+        pendingConn = null;
+        pendingName = '';
+        return;
+      }
+
+      conn = pendingConn;
+      oppName = pendingName;
+      pendingConn = null;
+      pendingName = '';
+      isBotMode = false;
+
+      document.getElementById('oppNameLabel').textContent = oppName;
+      document.getElementById('oppRevealOwner').textContent = oppName.toUpperCase();
+
+      conn.send({ type: 'APPROVED', hostName: myName });
+      bindActiveConnection(conn);
+
+      setTimeout(() => triggerFastRound(), 300);
+    }
+
+    function bindActiveConnection(activeConn) {
+      activeConn.removeAllListeners('data');
+      activeConn.on('data', (data) => {
+        if (data.type === 'START_ROUND') {
+          runFastCountdown();
+        }
+
+        if (data.type === 'MOVE_LOCKED') {
+          if (!oppMove) {
+            document.getElementById('statusSub').textContent = `${oppName} locked a move!`;
+          }
+        }
+
+        if (data.type === 'MOVE_DATA') {
+          oppMove = data.move;
+          checkSimultaneousReveal();
+        }
+      });
+
+      activeConn.on('close', () => {
+        conn = null;
+        oppName = '';
+        document.getElementById('oppNameLabel').textContent = 'Disconnected';
+        disableWeapons(true);
+        setCenter('LEFT ARENA', 'Opponent left the match');
+      });
+    }
+
+    function copyInviteLink() {
+      const link = window.location.href;
+      navigator.clipboard.writeText(link).then(() => {
+        const btn = document.getElementById('copyLinkBtn');
+        btn.textContent = 'LINK COPIED!';
+        setTimeout(() => { btn.textContent = 'COPY INVITE LINK'; }, 1400);
+      });
+    }
+
+    // Optional instant practice against fast bot if opponent hasn't joined yet
+    function startBotPractice() {
+      isBotMode = true;
+      oppName = 'Rival Bot';
+      document.getElementById('oppNameLabel').textContent = oppName;
+      document.getElementById('oppRevealOwner').textContent = oppName.toUpperCase();
+      runFastCountdown();
+    }
+
+    function triggerFastRound() {
+      if (conn && conn.open) {
+        conn.send({ type: 'START_ROUND' });
+      }
+      runFastCountdown();
+    }
+
+    function clearTimers() {
+      countdownTimers.forEach(t => clearTimeout(t));
+      countdownTimers = [];
+    }
+
+    // Fast face-to-face rhythm: ROCK -> PAPER -> SCISSORS
+    function runFastCountdown() {
+      clearTimers();
+      myMove = null;
+      oppMove = null;
+      roundActive = true;
+
+      document.getElementById('revealStage').classList.remove('active');
+      document.getElementById('roundBanner').textContent = '';
+      clearWeaponSelection();
+      disableWeapons(false);
+
+      const steps = ['ROCK', 'PAPER', 'SCISSORS'];
+      steps.forEach((word, index) => {
+        const timer = setTimeout(() => {
+          if (!roundActive) return;
+          popCenterWord(word, index === 2 ? 'Shoot now!' : 'Get ready...');
+        }, index * 360);
+        countdownTimers.push(timer);
+      });
+    }
+
+    function selectMove(move) {
+      if (!roundActive || myMove) return;
+      myMove = move;
+
+      clearWeaponSelection();
+      document.getElementById(`btn-${move}`).classList.add('selected');
+      disableWeapons(true);
+
+      if (isBotMode) {
+        const choices = ['rock', 'paper', 'scissors'];
+        oppMove = choices[Math.floor(Math.random() * 3)];
+        checkSimultaneousReveal();
+        return;
+      }
+
+      if (conn && conn.open) {
+        conn.send({ type: 'MOVE_LOCKED' });
+        conn.send({ type: 'MOVE_DATA', move: myMove });
+      }
+
+      if (!oppMove) {
+        document.getElementById('statusSub').textContent = `Locked! Waiting for ${oppName}...`;
+      } else {
+        checkSimultaneousReveal();
+      }
+    }
+
+    function checkSimultaneousReveal() {
+      if (!myMove || !oppMove) return;
+      roundActive = false;
+      clearTimers();
+
+      document.getElementById('centerWord').textContent = '';
+      document.getElementById('statusSub').textContent = '';
+
+      const myCard = document.getElementById('myRevealCard');
+      const oppCard = document.getElementById('oppRevealCard');
+      myCard.classList.remove('winner');
+      oppCard.classList.remove('winner');
+
+      document.getElementById('myRevealIcon').textContent = MOVES[myMove].icon;
+      document.getElementById('myRevealText').textContent = MOVES[myMove].label;
+
+      document.getElementById('oppRevealIcon').textContent = MOVES[oppMove].icon;
+      document.getElementById('oppRevealText').textContent = MOVES[oppMove].label;
+
+      document.getElementById('revealStage').classList.add('active');
+
+      const result = getWinner(myMove, oppMove);
+      const banner = document.getElementById('roundBanner');
+
+      if (result === 'win') {
+        myCoins += 1;
+        document.getElementById('myCoins').textContent = myCoins;
+        myCard.classList.add('winner');
+        banner.textContent = `${myName} WINS +1 COIN`;
+        banner.style.color = '#b45309';
+      } else if (result === 'lose') {
+        oppCoins += 1;
+        document.getElementById('oppCoins').textContent = oppCoins;
+        oppCard.classList.add('winner');
+        banner.textContent = `${oppName} WINS +1 COIN`;
+        banner.style.color = '#1c1e21';
+      } else {
+        banner.textContent = 'DRAW — NO COIN';
+        banner.style.color = '#6b7280';
+      }
+
+      const nextTimer = setTimeout(() => {
+        if (isBotMode) {
+          runFastCountdown();
+        } else if (isHost && conn && conn.open) {
+          triggerFastRound();
+        }
+      }, 1350);
+      countdownTimers.push(nextTimer);
+    }
+
+    function getWinner(a, b) {
+      if (a === b) return 'draw';
+      if (
+        (a === 'rock' && b === 'scissors') ||
+        (a === 'paper' && b === 'rock') ||
+        (a === 'scissors' && b === 'paper')
+      ) {
+        return 'win';
+      }
+      return 'lose';
+    }
+
+    function setCenter(word, sub) {
+      document.getElementById('revealStage').classList.remove('active');
+      document.getElementById('roundBanner').textContent = '';
+      document.getElementById('centerWord').textContent = word;
+      document.getElementById('statusSub').textContent = sub;
+    }
+
+    function popCenterWord(word, sub) {
+      const el = document.getElementById('centerWord');
+      el.textContent = word;
+      el.classList.remove('pop');
+      void el.offsetWidth;
+      el.classList.add('pop');
+      document.getElementById('statusSub').textContent = sub;
+    }
+
+    function disableWeapons(disabled) {
+      ['rock', 'paper', 'scissors'].forEach(w => {
+        document.getElementById(`btn-${w}`).disabled = disabled;
+      });
+    }
+
+    function clearWeaponSelection() {
+      ['rock', 'paper', 'scissors'].forEach(w => {
+        document.getElementById(`btn-${w}`).classList.remove('selected');
+      });
+    }
+  </script>
+</body>
+</html>
