@@ -1,9 +1,9 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Duel Arena — 3P Rock, Paper, Scissors</title>
+  <title>Duel Arena — Rock, Paper, Scissors</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
@@ -131,7 +131,7 @@
     .arena-wrapper {
       display: none;
       width: 100%;
-      max-width: 760px;
+      max-width: 680px;
       flex-direction: column;
       gap: 1.25rem;
     }
@@ -144,6 +144,7 @@
       display: flex;
     }
 
+    /* Top Header */
     .top-bar {
       display: flex;
       justify-content: space-between;
@@ -247,37 +248,38 @@
       color: var(--ink-dark);
     }
 
-    /* 3-Player Scoreboard */
-    .scoreboard-3p {
+    /* Scoreboard with Golden Coins */
+    .scoreboard {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
       gap: 0.75rem;
       background: var(--off-white-card);
       border: 1px solid var(--off-white-border);
       border-radius: 18px;
-      padding: 1rem 1.1rem;
+      padding: 1rem 1.25rem;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.03);
     }
 
-    .player-slot {
+    .player-box {
       display: flex;
       flex-direction: column;
       gap: 0.35rem;
-      align-items: center;
-      text-align: center;
-      padding: 0.35rem;
-      border-radius: 12px;
+    }
+
+    .player-box.right {
+      text-align: right;
+      align-items: flex-end;
     }
 
     .player-name {
-      font-size: 0.92rem;
+      font-size: 0.95rem;
       font-weight: 700;
       color: var(--ink-dark);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 170px;
+      max-width: 180px;
     }
 
     .coin-counter {
@@ -307,12 +309,22 @@
       color: var(--gold-dark);
     }
 
+    .vs-tag {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+      background: var(--off-white);
+      padding: 0.35rem 0.6rem;
+      border-radius: 8px;
+      border: 1px solid var(--off-white-border);
+    }
+
     /* Center Battle Stage */
     .battle-field {
       background: var(--off-white-card);
       border: 1px solid var(--off-white-border);
       border-radius: 24px;
-      padding: 2rem 1.25rem;
+      padding: 2rem 1.5rem;
       min-height: 250px;
       display: flex;
       flex-direction: column;
@@ -324,11 +336,11 @@
     }
 
     .countdown-word {
-      font-size: 2.5rem;
+      font-size: 2.6rem;
       font-weight: 800;
       letter-spacing: 0.06em;
       color: var(--ink-dark);
-      min-height: 3.3rem;
+      min-height: 3.4rem;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -346,17 +358,17 @@
       margin-top: 0.35rem;
     }
 
-    /* 3-Player Reveal Cards */
-    .reveal-stage-3p {
+    /* Simultaneous Reveal Cards */
+    .reveal-stage {
       display: none;
       width: 100%;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      gap: 0.75rem;
+      gap: 1rem;
       margin-top: 0.5rem;
     }
 
-    .reveal-stage-3p.active {
+    .reveal-stage.active {
       display: grid;
     }
 
@@ -364,7 +376,7 @@
       background: var(--off-white);
       border: 1px solid var(--off-white-border);
       border-radius: 18px;
-      padding: 1rem 0.6rem;
+      padding: 1.1rem 0.75rem;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -375,16 +387,16 @@
     .reveal-card.winner {
       background: #fefce8;
       border-color: #eab308;
-      box-shadow: 0 6px 18px rgba(234, 179, 8, 0.22);
+      box-shadow: 0 6px 18px rgba(234, 179, 8, 0.18);
     }
 
     .reveal-icon {
-      font-size: 2.3rem;
+      font-size: 2.5rem;
       line-height: 1;
     }
 
     .reveal-label {
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -393,22 +405,18 @@
     .reveal-owner {
       font-size: 0.75rem;
       color: var(--ink-muted);
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 130px;
+      font-weight: 600;
     }
 
     .round-banner {
       margin-top: 1.1rem;
-      font-size: 1.1rem;
+      font-size: 1.15rem;
       font-weight: 800;
       letter-spacing: 0.03em;
       text-transform: uppercase;
     }
 
-    /* Bottom Weapon Selector */
+    /* Bottom Weapon Selector (Rock, Paper, Scissors) */
     .weapons-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -461,11 +469,7 @@
       color: var(--ink-dark);
     }
 
-    @media (max-width: 560px) {
-      .scoreboard-3p,
-      .reveal-stage-3p {
-        grid-template-columns: 1fr;
-      }
+    @media (max-width: 500px) {
       .countdown-word { font-size: 2rem; }
       .weapon-btn { padding: 1.1rem 0.5rem; }
       .weapon-emoji { font-size: 2rem; }
@@ -476,7 +480,7 @@
 
   <!-- SCREEN 1: GRAY LANDING PAGE -->
   <div class="landing-wrapper" id="landingScreen">
-    <div class="arena-title">3P ROCK, PAPER, SCISSORS</div>
+    <div class="arena-title">ROCK, PAPER, SCISSORS</div>
     <div class="landing-card">
       <p class="credit-line">By Sidratul Muntaha</p>
       <input
@@ -491,17 +495,16 @@
     </div>
   </div>
 
-  <!-- SCREEN 2: OFF-WHITE 3-PLAYER ARENA -->
+  <!-- SCREEN 2: OFF-WHITE GAME ARENA -->
   <div class="arena-wrapper" id="arenaScreen">
     <div class="top-bar">
-      <div class="header-brand">3P ARENA • ROCK, PAPER, SCISSORS</div>
+      <div class="header-brand">ROCK, PAPER, SCISSORS</div>
       <div class="invite-controls">
-        <button class="pill-btn" id="botModeBtn" onclick="startBotPractice()">QUICK BOT (3P)</button>
+        <button class="pill-btn" id="botModeBtn" onclick="startBotPractice()">QUICK BOT</button>
         <button class="pill-btn primary" id="copyLinkBtn" onclick="copyInviteLink()">COPY INVITE LINK</button>
       </div>
     </div>
 
-    <!-- Host Approval Box -->
     <div class="permission-box" id="permissionBox">
       <div class="permission-text" id="permissionText">Player wants to join</div>
       <div class="permission-actions">
@@ -510,62 +513,49 @@
       </div>
     </div>
 
-    <!-- 3-Player Scoreboard -->
-    <div class="scoreboard-3p">
-      <div class="player-slot">
-        <div class="player-name" id="p0Name">Waiting...</div>
+    <div class="scoreboard">
+      <div class="player-box">
+        <div class="player-name" id="myNameLabel">You</div>
         <div class="coin-counter">
           <span class="gold-coin"></span>
-          <span class="coin-value" id="p0Coins">0</span>
+          <span class="coin-value" id="myCoins">0</span>
         </div>
       </div>
 
-      <div class="player-slot">
-        <div class="player-name" id="p1Name">Waiting (P2)...</div>
-        <div class="coin-counter">
-          <span class="gold-coin"></span>
-          <span class="coin-value" id="p1Coins">0</span>
-        </div>
-      </div>
+      <div class="vs-tag">1V1</div>
 
-      <div class="player-slot">
-        <div class="player-name" id="p2Name">Waiting (P3)...</div>
+      <div class="player-box right">
+        <div class="player-name" id="oppNameLabel">Waiting...</div>
         <div class="coin-counter">
           <span class="gold-coin"></span>
-          <span class="coin-value" id="p2Coins">0</span>
+          <span class="coin-value" id="oppCoins">0</span>
         </div>
       </div>
     </div>
 
-    <!-- Center Battle Field -->
     <div class="battle-field">
       <div class="countdown-word" id="centerWord">READY</div>
-      <div class="status-sub" id="statusSub">Share the invite link so 2 friends can join (3 players total)</div>
+      <div class="status-sub" id="statusSub">Share the invite link to start 1v1</div>
 
-      <div class="reveal-stage-3p" id="revealStage">
-        <div class="reveal-card" id="revCard0">
-          <div class="reveal-owner" id="revOwner0">P1</div>
-          <div class="reveal-icon" id="revIcon0">✊</div>
-          <div class="reveal-label" id="revText0">ROCK</div>
+      <div class="reveal-stage" id="revealStage">
+        <div class="reveal-card" id="myRevealCard">
+          <div class="reveal-owner" id="myRevealOwner">YOU</div>
+          <div class="reveal-icon" id="myRevealIcon">✊</div>
+          <div class="reveal-label" id="myRevealText">ROCK</div>
         </div>
 
-        <div class="reveal-card" id="revCard1">
-          <div class="reveal-owner" id="revOwner1">P2</div>
-          <div class="reveal-icon" id="revIcon1">✋</div>
-          <div class="reveal-label" id="revText1">PAPER</div>
-        </div>
+        <div class="vs-tag">VS</div>
 
-        <div class="reveal-card" id="revCard2">
-          <div class="reveal-owner" id="revOwner2">P3</div>
-          <div class="reveal-icon" id="revIcon2">✌️</div>
-          <div class="reveal-label" id="revText2">SCISSORS</div>
+        <div class="reveal-card" id="oppRevealCard">
+          <div class="reveal-owner" id="oppRevealOwner">OPPONENT</div>
+          <div class="reveal-icon" id="oppRevealIcon">✌️</div>
+          <div class="reveal-label" id="oppRevealText">SCISSORS</div>
         </div>
       </div>
 
       <div class="round-banner" id="roundBanner"></div>
     </div>
 
-    <!-- Bottom 3 Weapons -->
     <div class="weapons-grid">
       <button class="weapon-btn" id="btn-rock" onclick="selectMove('rock')" disabled>
         <span class="weapon-emoji">✊</span>
@@ -589,32 +579,32 @@
       scissors: { label: 'SCISSORS', icon: '✌️' }
     };
 
-    const BEATS = {
-      rock: 'scissors',
-      paper: 'rock',
-      scissors: 'paper'
+    const PEER_CONFIG = {
+      config: {
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' },
+          { urls: 'stun:global.stun.twilio.com:3478' }
+        ]
+      }
     };
 
     let myName = '';
+    let oppName = '';
+    let myCoins = 0;
+    let oppCoins = 0;
+
     let peer = null;
+    let conn = null;
+    let pendingConn = null;
+    let pendingName = '';
     let isHost = false;
     let roomId = '';
     let isBotMode = false;
 
-    // Host state for 3 players (index 0 is Host, index 1 & 2 are Guests)
-    let guestConns = []; // [{ peerId, conn, name, move }]
-    let pendingQueue = []; // [{ conn, name }]
-    let hostMove = null;
-    let playersState = [
-      { name: 'Waiting...', coins: 0 },
-      { name: 'Waiting (P2)...', coins: 0 },
-      { name: 'Waiting (P3)...', coins: 0 }
-    ];
-
-    // Guest state
-    let guestConn = null;
-    let myMove = null;
     let roundActive = false;
+    let myMove = null;
+    let oppMove = null;
     let countdownTimers = [];
 
     const urlParams = new URLSearchParams(window.location.search);
@@ -632,234 +622,178 @@
       }
 
       myName = rawName;
+      document.getElementById('myNameLabel').textContent = myName;
+      document.getElementById('myRevealOwner').textContent = myName.toUpperCase();
       document.body.classList.add('arena-mode');
+
+      initMultiplayer();
+    }
+
+    function initMultiplayer() {
+      if (typeof Peer === 'undefined') {
+        startBotPractice();
+        return;
+      }
 
       if (!targetRoom) {
         isHost = true;
-        playersState[0].name = myName;
-        renderScoreboard();
-        initHostRoom();
+        roomId = 'rps-' + Math.random().toString(36).substring(2, 8);
+        const newUrl = `${window.location.origin}${window.location.pathname}?room=${roomId}`;
+        window.history.replaceState({}, '', newUrl);
+
+        peer = new Peer(roomId, PEER_CONFIG);
+        peer.on('open', () => {
+          setCenter('WAITING', 'Share invite link with 1 friend');
+        });
+
+        peer.on('error', () => {
+          setCenter('NET ISSUE', 'Connection issue — try QUICK BOT or refresh');
+        });
+
+        peer.on('connection', (incomingConn) => {
+          if ((conn && conn.open) || pendingConn) {
+            incomingConn.on('open', () => {
+              incomingConn.send({ type: 'BUSY' });
+              setTimeout(() => incomingConn.close(), 200);
+            });
+            return;
+          }
+
+          incomingConn.on('data', (data) => {
+            if (data.type === 'JOIN_REQUEST') {
+              pendingConn = incomingConn;
+              pendingName = data.name || 'Player';
+              document.getElementById('permissionText').textContent = `"${pendingName}" wants to play with you`;
+              document.getElementById('permissionBox').classList.add('active');
+            }
+          });
+        });
       } else {
         isHost = false;
-        playersState[0].name = 'Host';
-        renderScoreboard();
-        initGuestJoin();
-      }
-    }
+        roomId = targetRoom;
+        peer = new Peer(PEER_CONFIG);
 
-    function initHostRoom() {
-      if (typeof Peer === 'undefined') {
-        startBotPractice();
-        return;
-      }
-
-      roomId = 'rps3-' + Math.random().toString(36).substring(2, 8);
-      const newUrl = `${window.location.origin}${window.location.pathname}?room=${roomId}`;
-      window.history.replaceState({}, '', newUrl);
-
-      peer = new Peer(roomId);
-      peer.on('open', () => {
-        setCenter('WAITING (0/2 FRIENDS)', 'Share link so 2 friends can join');
-      });
-
-      peer.on('connection', (incomingConn) => {
-        if (guestConns.length >= 2) {
-          incomingConn.on('open', () => {
-            incomingConn.send({ type: 'FULL' });
-            setTimeout(() => incomingConn.close(), 200);
+        peer.on('open', () => {
+          setCenter('REQUESTING', 'Connecting to host...');
+          const reqConn = peer.connect(roomId, { reliable: true });
+          reqConn.on('open', () => {
+            setCenter('REQUESTING', 'Waiting for host permission...');
+            reqConn.send({ type: 'JOIN_REQUEST', name: myName });
           });
-          return;
-        }
-
-        incomingConn.on('data', (data) => {
-          if (data.type === 'JOIN_REQUEST') {
-            pendingQueue.push({ conn: incomingConn, name: data.name || 'Player' });
-            processPermissionQueue();
-          }
+          reqConn.on('error', () => {
+            setCenter('NO SIGNAL', 'Could not reach host — check network');
+          });
+          reqConn.on('data', (data) => {
+            if (data.type === 'BUSY') {
+              setCenter('LOCKED', 'Host is currently in another match');
+              disableWeapons(true);
+            } else if (data.type === 'DECLINED') {
+              setCenter('NOT ALLOWED', 'Host declined your entry request');
+              disableWeapons(true);
+            } else if (data.type === 'APPROVED') {
+              conn = reqConn;
+              oppName = data.hostName;
+              document.getElementById('oppNameLabel').textContent = oppName;
+              document.getElementById('oppRevealOwner').textContent = oppName.toUpperCase();
+              bindActiveConnection(conn);
+            }
+          });
         });
-      });
-    }
 
-    function processPermissionQueue() {
-      const box = document.getElementById('permissionBox');
-      if (box.classList.contains('active') || pendingQueue.length === 0) return;
-
-      const nextReq = pendingQueue[0];
-      document.getElementById('permissionText').textContent = `"${nextReq.name}" wants to join (3P match)`;
-      box.classList.add('active');
+        peer.on('error', () => {
+          setCenter('NO SIGNAL', 'Could not reach host — check network');
+        });
+      }
     }
 
     function approvePlayer(allowed) {
-      const box = document.getElementById('permissionBox');
-      box.classList.remove('active');
-      const currentReq = pendingQueue.shift();
-      if (!currentReq) return;
+      if (!pendingConn) return;
+      document.getElementById('permissionBox').classList.remove('active');
 
       if (!allowed) {
-        currentReq.conn.send({ type: 'DECLINED' });
-        setTimeout(() => currentReq.conn.close(), 200);
-        processPermissionQueue();
+        pendingConn.send({ type: 'DECLINED' });
+        setTimeout(() => pendingConn.close(), 200);
+        pendingConn = null;
+        pendingName = '';
         return;
       }
 
+      conn = pendingConn;
+      oppName = pendingName;
+      pendingConn = null;
+      pendingName = '';
       isBotMode = false;
-      const slotIndex = guestConns.length + 1; // 1 or 2
-      const guestEntry = {
-        peerId: currentReq.conn.peer,
-        conn: currentReq.conn,
-        name: currentReq.name,
-        move: null
-      };
-      guestConns.push(guestEntry);
-      playersState[slotIndex].name = guestEntry.name;
 
-      bindGuestConnection(guestEntry);
-      currentReq.conn.send({ type: 'JOINED', slotIndex });
+      document.getElementById('oppNameLabel').textContent = oppName;
+      document.getElementById('oppRevealOwner').textContent = oppName.toUpperCase();
 
-      syncPlayersToGuests();
-      renderScoreboard();
+      conn.send({ type: 'APPROVED', hostName: myName });
+      bindActiveConnection(conn);
 
-      if (guestConns.length < 2) {
-        setCenter('WAITING (1/2 FRIENDS)', `${guestEntry.name} joined! Waiting for 1 more friend...`);
-      } else {
-        setCenter('3 PLAYERS READY', 'Starting 3-player round...');
-        setTimeout(() => hostStartRound(), 500);
-      }
-
-      processPermissionQueue();
+      setTimeout(() => triggerFastRound(), 300);
     }
 
-    function bindGuestConnection(guestEntry) {
-      guestEntry.conn.on('data', (data) => {
-        if (data.type === 'MOVE_DATA' && roundActive) {
-          if (!guestEntry.move) {
-            guestEntry.move = data.move;
-            broadcastToAll({
-              type: 'PLAYER_LOCKED',
-              playerName: guestEntry.name
-            });
-            checkAllThreeMovesHost();
+    function bindActiveConnection(activeConn) {
+      activeConn.removeAllListeners('data');
+      activeConn.on('data', (data) => {
+        if (data.type === 'START_ROUND') {
+          runFastCountdown();
+        }
+
+        if (data.type === 'MOVE_LOCKED') {
+          if (!oppMove) {
+            document.getElementById('statusSub').textContent = `${oppName} locked a move!`;
           }
+        }
+
+        if (data.type === 'MOVE_DATA') {
+          oppMove = data.move;
+          checkSimultaneousReveal();
         }
       });
 
-      guestEntry.conn.on('close', () => {
-        guestConns = guestConns.filter(g => g.peerId !== guestEntry.peerId);
-        rebuildGuestSlots();
-        roundActive = false;
-        clearTimers();
+      activeConn.on('close', () => {
+        conn = null;
+        oppName = '';
+        document.getElementById('oppNameLabel').textContent = 'Disconnected';
         disableWeapons(true);
-        syncPlayersToGuests();
-        renderScoreboard();
-        setCenter('PLAYER LEFT', 'Waiting for 2 friends in the room...');
+        setCenter('LEFT ARENA', 'Opponent left the match');
       });
     }
 
-    function rebuildGuestSlots() {
-      playersState[1] = {
-        name: guestConns[0] ? guestConns[0].name : 'Waiting (P2)...',
-        coins: 0
-      };
-      playersState[2] = {
-        name: guestConns[1] ? guestConns[1].name : 'Waiting (P3)...',
-        coins: 0
-      };
-    }
-
-    function syncPlayersToGuests() {
-      guestConns.forEach((g, idx) => {
-        g.conn.send({
-          type: 'ROOM_STATE',
-          players: playersState,
-          yourSlot: idx + 1
-        });
+    function copyInviteLink() {
+      const link = window.location.href;
+      navigator.clipboard.writeText(link).then(() => {
+        const btn = document.getElementById('copyLinkBtn');
+        btn.textContent = 'LINK COPIED!';
+        setTimeout(() => { btn.textContent = 'COPY INVITE LINK'; }, 1400);
       });
-    }
-
-    function broadcastToAll(payload) {
-      guestConns.forEach(g => {
-        if (g.conn && g.conn.open) {
-          g.conn.send(payload);
-        }
-      });
-    }
-
-    function initGuestJoin() {
-      if (typeof Peer === 'undefined') {
-        startBotPractice();
-        return;
-      }
-
-      roomId = targetRoom;
-      peer = new Peer();
-
-      peer.on('open', () => {
-        setCenter('REQUESTING', 'Waiting for host approval...');
-        guestConn = peer.connect(roomId, { reliable: true });
-
-        guestConn.on('open', () => {
-          guestConn.send({ type: 'JOIN_REQUEST', name: myName });
-        });
-
-        guestConn.on('data', (data) => {
-          if (data.type === 'FULL') {
-            setCenter('ROOM FULL', 'This 3-player room already has 3 players');
-            disableWeapons(true);
-          } else if (data.type === 'DECLINED') {
-            setCenter('NOT ALLOWED', 'Host declined your entry request');
-            disableWeapons(true);
-          } else if (data.type === 'ROOM_STATE') {
-            playersState = data.players;
-            renderScoreboard();
-            if (playersState[1].name.startsWith('Waiting') || playersState[2].name.startsWith('Waiting')) {
-              setCenter('WAITING FOR 3P', 'Waiting for all 3 players to join...');
-            }
-          } else if (data.type === 'START_ROUND') {
-            runCountdownUI();
-          } else if (data.type === 'PLAYER_LOCKED') {
-            if (roundActive && !myMove) {
-              document.getElementById('statusSub').textContent = `${data.playerName} locked a move!`;
-            }
-          } else if (data.type === 'ROUND_RESULT') {
-            playersState = data.players;
-            renderScoreboard();
-            showRevealUI(data.moves, data.winners, data.bannerText, data.bannerColor);
-          }
-        });
-
-        guestConn.on('close', () => {
-          roundActive = false;
-          clearTimers();
-          disableWeapons(true);
-          setCenter('DISCONNECTED', 'Connection to host closed');
-        });
-      });
-    }
-
-    function hostStartRound() {
-      if (guestConns.length < 2) return;
-      hostMove = null;
-      guestConns.forEach(g => { g.move = null; });
-      broadcastToAll({ type: 'START_ROUND' });
-      runCountdownUI();
     }
 
     function startBotPractice() {
       isBotMode = true;
-      isHost = true;
-      playersState = [
-        { name: myName || 'You', coins: 0 },
-        { name: 'Bot Alpha', coins: 0 },
-        { name: 'Bot Beta', coins: 0 }
-      ];
-      renderScoreboard();
-      runCountdownUI();
+      oppName = 'Rival Bot';
+      document.getElementById('oppNameLabel').textContent = oppName;
+      document.getElementById('oppRevealOwner').textContent = oppName.toUpperCase();
+      runFastCountdown();
     }
 
-    function runCountdownUI() {
+    function triggerFastRound() {
+      if (conn && conn.open) {
+        conn.send({ type: 'START_ROUND' });
+      }
+      runFastCountdown();
+    }
+
+    function clearTimers() {
+      countdownTimers.forEach(t => clearTimeout(t));
+      countdownTimers = [];
+    }
+
+    function runFastCountdown() {
       clearTimers();
       myMove = null;
-      hostMove = null;
+      oppMove = null;
       roundActive = true;
 
       document.getElementById('revealStage').classList.remove('active');
@@ -869,11 +803,11 @@
 
       const steps = ['ROCK', 'PAPER', 'SCISSORS'];
       steps.forEach((word, index) => {
-        const t = setTimeout(() => {
+        const timer = setTimeout(() => {
           if (!roundActive) return;
-          popCenterWord(word, index === 2 ? 'Pick your move now!' : 'Get ready...');
+          popCenterWord(word, index === 2 ? 'Shoot now!' : 'Get ready...');
         }, index * 360);
-        countdownTimers.push(t);
+        countdownTimers.push(timer);
       });
     }
 
@@ -887,121 +821,84 @@
 
       if (isBotMode) {
         const choices = ['rock', 'paper', 'scissors'];
-        const m0 = myMove;
-        const m1 = choices[Math.floor(Math.random() * 3)];
-        const m2 = choices[Math.floor(Math.random() * 3)];
-        resolveThreePlayerRound([m0, m1, m2]);
+        oppMove = choices[Math.floor(Math.random() * 3)];
+        checkSimultaneousReveal();
         return;
       }
 
-      if (isHost) {
-        hostMove = myMove;
-        broadcastToAll({ type: 'PLAYER_LOCKED', playerName: myName });
-        checkAllThreeMovesHost();
-      } else if (guestConn && guestConn.open) {
-        guestConn.send({ type: 'MOVE_DATA', move: myMove });
-        document.getElementById('statusSub').textContent = 'Move locked! Waiting for others...';
+      if (conn && conn.open) {
+        conn.send({ type: 'MOVE_LOCKED' });
+        conn.send({ type: 'MOVE_DATA', move: myMove });
+      }
+
+      if (!oppMove) {
+        document.getElementById('statusSub').textContent = `Locked! Waiting for ${oppName}...`;
+      } else {
+        checkSimultaneousReveal();
       }
     }
 
-    function checkAllThreeMovesHost() {
-      if (!isHost || !hostMove) return;
-      if (guestConns.length < 2) return;
-      if (!guestConns[0].move || !guestConns[1].move) {
-        document.getElementById('statusSub').textContent = 'Move locked! Waiting for other players...';
-        return;
-      }
-
-      resolveThreePlayerRound([hostMove, guestConns[0].move, guestConns[1].move]);
-    }
-
-    function resolveThreePlayerRound(moves) {
-      const uniqueMoves = [...new Set(moves)];
-      let winners = [false, false, false];
-      let bannerText = 'DRAW — NO COIN';
-      let bannerColor = '#6b7280';
-
-      if (uniqueMoves.length === 2) {
-        const [a, b] = uniqueMoves;
-        let winningMove = null;
-        if (BEATS[a] === b) winningMove = a;
-        else if (BEATS[b] === a) winningMove = b;
-
-        if (winningMove) {
-          const winNames = [];
-          moves.forEach((m, idx) => {
-            if (m === winningMove) {
-              winners[idx] = true;
-              playersState[idx].coins += 1;
-              winNames.push(playersState[idx].name);
-            }
-          });
-          bannerText = `${winNames.join(' & ')} WIN${winNames.length > 1 ? '' : 'S'} +1 COIN`;
-          bannerColor = '#b45309';
-        }
-      }
-
-      renderScoreboard();
-      showRevealUI(moves, winners, bannerText, bannerColor);
-
-      if (isHost && !isBotMode) {
-        broadcastToAll({
-          type: 'ROUND_RESULT',
-          moves,
-          winners,
-          players: playersState,
-          bannerText,
-          bannerColor
-        });
-      }
-
-      if (isHost) {
-        const nextT = setTimeout(() => {
-          if (isBotMode) {
-            runCountdownUI();
-          } else if (guestConns.length === 2) {
-            hostStartRound();
-          }
-        }, 1600);
-        countdownTimers.push(nextT);
-      }
-    }
-
-    function showRevealUI(moves, winners, bannerText, bannerColor) {
+    function checkSimultaneousReveal() {
+      if (!myMove || !oppMove) return;
       roundActive = false;
       clearTimers();
 
       document.getElementById('centerWord').textContent = '';
       document.getElementById('statusSub').textContent = '';
 
-      [0, 1, 2].forEach(i => {
-        const card = document.getElementById(`revCard${i}`);
-        card.classList.toggle('winner', Boolean(winners[i]));
-        document.getElementById(`revOwner${i}`).textContent = playersState[i].name.toUpperCase();
-        document.getElementById(`revIcon${i}`).textContent = MOVES[moves[i]].icon;
-        document.getElementById(`revText${i}`).textContent = MOVES[moves[i]].label;
-      });
+      const myCard = document.getElementById('myRevealCard');
+      const oppCard = document.getElementById('oppRevealCard');
+      myCard.classList.remove('winner');
+      oppCard.classList.remove('winner');
+
+      document.getElementById('myRevealIcon').textContent = MOVES[myMove].icon;
+      document.getElementById('myRevealText').textContent = MOVES[myMove].label;
+
+      document.getElementById('oppRevealIcon').textContent = MOVES[oppMove].icon;
+      document.getElementById('oppRevealText').textContent = MOVES[oppMove].label;
 
       document.getElementById('revealStage').classList.add('active');
+
+      const result = getWinner(myMove, oppMove);
       const banner = document.getElementById('roundBanner');
-      banner.textContent = bannerText;
-      banner.style.color = bannerColor;
+
+      if (result === 'win') {
+        myCoins += 1;
+        document.getElementById('myCoins').textContent = myCoins;
+        myCard.classList.add('winner');
+        banner.textContent = `${myName} WINS +1 COIN`;
+        banner.style.color = '#b45309';
+      } else if (result === 'lose') {
+        oppCoins += 1;
+        document.getElementById('oppCoins').textContent = oppCoins;
+        oppCard.classList.add('winner');
+        banner.textContent = `${oppName} WINS +1 COIN`;
+        banner.style.color = '#1c1e21';
+      } else {
+        banner.textContent = 'DRAW — NO COIN';
+        banner.style.color = '#6b7280';
+      }
+
+      const nextTimer = setTimeout(() => {
+        if (isBotMode) {
+          runFastCountdown();
+        } else if (isHost && conn && conn.open) {
+          triggerFastRound();
+        }
+      }, 1350);
+      countdownTimers.push(nextTimer);
     }
 
-    function renderScoreboard() {
-      [0, 1, 2].forEach(i => {
-        document.getElementById(`p${i}Name`).textContent = playersState[i].name;
-        document.getElementById(`p${i}Coins`).textContent = playersState[i].coins;
-      });
-    }
-
-    function copyInviteLink() {
-      const link = window.location.href;
-      navigator.clipboard.writeText(link).then(() => {
-        const btn = document.getElementById('copyLinkBtn');
-        btn.textContent = 'LINK COPIED!';
-        setTimeout(() => { btn.textContent = 'COPY INVITE LINK'; }, 1400);
-      });
+    function getWinner(a, b) {
+      if (a === b) return 'draw';
+      if (
+        (a === 'rock' && b === 'scissors') ||
+        (a === 'paper' && b === 'rock') ||
+        (a === 'scissors' && b === 'paper')
+      ) {
+        return 'win';
+      }
+      return 'lose';
     }
 
     function setCenter(word, sub) {
